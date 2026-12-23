@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حاسبة المخاطر الكمية والشهية المالية (QRA / ALE) — Mohammed Al-Manzalawi</title>
+  <style>
+    :root {
+      --bg:#0c0709; --card:#160e12; --line:#3a1d27; --primary:#9f2338; --primary-dark:#5e1220;
+      --accent:#d4af37; --gold:#f3df9c; --text:#f7f3f4; --muted:#b8a4aa;
+      --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
+    }
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,Tahoma,Arial,sans-serif}
+    body{margin:0;background:radial-gradient(circle at top right,rgba(159,35,56,.22),transparent 45%),var(--bg);color:var(--text);padding:12px}
+    .wrap{max-width:1080px;margin:0 auto}
+    .top,.bar,.meta,.reg-top,.reg-meta,.reg-vals{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .top{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px}
+    .top h1{margin:0;font-size:1.08rem}.top small{display:block;color:var(--muted);font-size:.75rem;margin-top:2px}
+    .badge{border:1px solid rgba(212,175,55,.5);color:var(--gold);padding:4px 11px;border-radius:999px;font-size:.78rem;font-weight:700}
+    .chip,.btn,.help-btn,.del{border:none;border-radius:8px;cursor:pointer;font-weight:700}
+    .chip{background:var(--card);border:1px solid var(--line);color:var(--text);padding:5px 10px;border-radius:999px;font-size:.74rem}
+    .chip:hover,.chip.active{border-color:var(--accent);color:var(--gold)}
+    .chip.gold{background:rgba(212,175,55,.16);border-color:rgba(212,175,55,.55);color:var(--gold)}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:11px}
+    .sec{display:flex;justify-content:space-between;align-items:center;color:var(--gold);font-weight:700;font-size:.9rem;margin-bottom:8px;gap:6px;flex-wrap:wrap}
+    .help-btn{background:rgba(212,175,55,.14);border:1px solid rgba(212,175,55,.4);color:var(--gold);padding:2px 9px;font-size:.72rem}
+    .help{display:none;background:#090507;border:1px solid rgba(212,175,55,.35);border-radius:8px;padding:9px 12px;font-size:.75rem;color:#e5d8dc;margin-bottom:8px;line-height:1.65}
+    .help.on{display:block}
+    .help ul{margin:4px 0 6px;padding-right:18px}.help li{margin-bottom:3px}
+    .formula{background:#120a0e;border-right:3px solid var(--accent);padding:6px 10px;border-radius:6px;font-size:.73rem;color:var(--gold);direction:ltr;text-align:left;margin-top:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+    .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+    .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .full{grid-column:1/-1}
+    label{display:flex;justify-content:space-between;gap:4px;font-size:.73rem;color:#e5d8dc;margin-bottom:3px}
+    label span.hint{color:var(--muted);font-size:.67rem;font-weight:400}
+    input,select{width:100%;background:#090507;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 9px;font-size:.82rem}
+    input:focus,select:focus{outline:none;border-color:var(--accent)}
+    .tailor{background:rgba(159,35,56,.16);border:1px solid rgba(212,175,55,.3);border-radius:9px;padding:8px 10px;margin-bottom:10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.76rem}
+    .smart{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.28);border-radius:8px;padding:6px 10px;margin-top:4px;font-size:.74rem;color:var(--gold)}
+    .pill{background:rgba(52,211,153,.15);color:#6ee7b7;padding:1px 8px;border-radius:999px;font-size:.7rem;font-weight:700}
+
+    .align-card{background:#090507;border:1px solid rgba(212,175,55,.32);border-radius:10px;padding:10px;margin-top:9px}
+    .align-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:.78rem;color:var(--gold);font-weight:700}
+    .std-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:8px}
+    .std{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:.73rem}
+    .std b{display:block;color:var(--accent);font-size:.69rem;margin-bottom:2px}
+    .align-inputs{display:grid;grid-template-columns:2fr 1fr 1.2fr;gap:8px}
+
+    .box{background:#090507;border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:.75rem}
+    .box.mit{border-top:3px solid var(--ok)}.box.res{border-top:3px solid var(--accent)}.box.rec{border-top:3px solid var(--primary)}
+    .chk{display:flex;gap:6px;align-items:flex-start;margin-bottom:4px;cursor:pointer}.chk input{width:auto;margin-top:2px;accent-color:var(--accent)}
+    ol{margin:0;padding-right:16px;line-height:1.55}
+    .plan-step{margin-bottom:7px;padding:6px 8px;border-radius:7px;background:#120a0e;border-right:2px solid rgba(212,175,55,.45)}
+    .plan-step strong{color:var(--gold);display:block;font-size:.75rem;margin-bottom:2px}
+    .plan-detail{display:none;margin-top:4px;font-size:.7rem;color:#dfd2d6;line-height:1.55}
+    .plan-detail.on{display:block}
+    .plan-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+    .tag{font-size:.66rem;padding:1px 6px;border-radius:999px;background:rgba(212,175,55,.12);color:var(--gold);border:1px solid rgba(212,175,55,.25)}
+    .tag.ok{background:rgba(52,211,153,.12);color:#6ee7b7;border-color:rgba(52,211,153,.28)}
+    .plan-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:7px}
+    .m-box{background:#120a0e;border:1px solid var(--line);border-radius:7px;padding:5px 7px;font-size:.69rem}
+    .m-box span{display:block;color:var(--muted);font-size:.64rem}
+    .m-box b{color:var(--gold);direction:ltr;display:inline-block}
+
+    .matrix{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:8px;align-items:start}
+    .lvl{display:flex;justify-content:space-between;width:100%;background:#090507;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 8px;margin-bottom:4px;cursor:pointer;font-size:.75rem}
+    .lvl.on{background:var(--primary-dark);border-color:var(--accent);color:var(--gold)}
+    table.hm{width:100%;border-collapse:collapse;text-align:center;font-size:.75rem}
+    .hm th,.hm td{border:1px solid var(--line);padding:5px 3px}
+    .hm td{cursor:pointer;font-weight:700;color:#0c0709}.hm td.sel{outline:2px solid #fff}
+    .c1{background:#34d399}.c2{background:#fbbf24}.c3{background:#fb923c}.c4{background:#f87171}
+    .kpi{background:#090507;border:1px solid var(--line);border-radius:9px;padding:8px;text-align:center}
+    .kpi strong{display:block;font-size:.96rem;color:var(--gold);direction:ltr}.kpi.ok strong{color:var(--ok)}.kpi.warn strong{color:var(--warn)}.kpi.bad strong{color:var(--bad)}.kpi span{font-size:.7rem;color:var(--muted)}
+    .btn{flex:1;min-width:125px;padding:9px;font-size:.82rem}
+    .b-gold{background:var(--accent);color:#190d11}.b-green{background:#059669;color:#fff}.b-amber{background:#b45309;color:#fff}.b-red{background:var(--primary);color:#fff}
+    .alert{display:none;margin-top:8px;padding:7px 10px;border-radius:8px;background:rgba(248,113,113,.14);border:1px solid rgba(248,113,113,.5);color:#fecaca;font-size:.76rem}
+    .reg-item{background:#090507;border:1px solid var(--line);border-radius:9px;padding:9px 11px;margin-bottom:7px;font-size:.76rem}
+    .reg-meta{color:var(--muted);font-size:.72rem;margin-top:3px}.reg-std{color:#c4b5fd;font-size:.72rem;margin-top:2px}
+    .reg-vals{color:var(--gold);direction:ltr;margin-top:4px;font-size:.73rem}
+    .del{background:var(--primary);color:#fff;padding:2px 7px;font-size:.7rem}
+    .disclaimer,.foot{text-align:center;font-size:.72rem;color:var(--muted);margin-top:10px}
+    .print-head{display:none}
+    @media print{
+      body{background:#fff;color:#111;padding:0}.bar,.tailor,.smart,.help-btn,.del,details{display:none!important}
+      .card,.box,.kpi,.reg-item,.std,.align-card,.plan-step,.m-box{background:#fff;color:#111;border-color:#ccc}.plan-detail{display:block!important}.print-head{display:block;border-bottom:2px solid #9f2338;margin-bottom:10px;padding-bottom:6px}
+    }
+    @media(max-width:860px){.grid4,.grid3,.grid2,.matrix,.std-strip,.align-inputs,.plan-meta{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="print-head" id="printHead"></div>
+
+    <div class="top">
+      <div>
+        <h1>حاسبة المخاطر الكمية والشهية المالية (QRA / ALE)</h1>
+        <small>تخصيص فعلي حسب نوع الجهة والقطاع في السعودية (حكومي • شبه حكومي • خاص) — Mohammed Al-Manzalawi</small>
+      </div>
+      <span class="badge" id="countBadge">0 مخاطر</span>
+    </div>
+
+    <div class="tailor">
+      <div class="meta">
+        <span class="pill" id="sectorBadge">شبه حكومي</span>
+        <span class="pill" id="industryBadge" style="background:rgba(212,175,55,.16);color:var(--gold)">مشاريع كبرى وبنية تحتية</span>
+        <span id="sectorDesc" style="color:var(--muted)">مواءمة NFCRM وISO 31000/22301 مع انضباط مالي</span>
+      </div>
+      <div class="meta">
+        <select id="sector" onchange="onSectorChange()" title="نوع الجهة — يغيّر قائمة القطاعات المتاحة بالكامل" style="width:auto;padding:4px 8px;font-size:.74rem">
+          <option value="gov">حكومي (KSA Gov)</option>
+          <option value="semigov" selected>شبه حكومي (Semi-Gov / PIF)</option>
+          <option value="private">قطاع خاص (Private)</option>
+        </select>
+        <select id="industry" onchange="onIndustryChange()" title="القطاع الخاص بنوع الجهة المختار" style="width:auto;padding:4px 8px;font-size:.74rem"></select>
+        <input id="entity" placeholder="اسم الجهة (للتقارير)" oninput="save();renderPrint()" style="width:165px;padding:4px 8px;font-size:.74rem" />
+      </div>
+    </div>
+
+    <div class="bar">
+      <button class="chip gold" onclick="generateScenario(true)">⚡ توليد سيناريو تلقائي</button>
+      <button class="chip gold" onclick="generateBatch(3)">➕ توليد 3 سيناريوهات للسجل</button>
+      <button class="chip" onclick="preset('ops')">تشغيل/SLA</button>
+      <button class="chip" onclick="preset('crisis')">أزمات</button>
+      <button class="chip" onclick="preset('bcp')">BCP</button>
+      <button class="chip" onclick="preset('ai')">مخاطر AI</button>
+      <button class="chip" onclick="preset('hr')">توطين</button>
+      <button class="chip" onclick="preset('cyber')">سيبراني/PDPL</button>
+      <button class="chip" onclick="exportJSON()">JSON</button>
+      <label class="chip">استيراد JSON <input type="file" accept=".json" hidden onchange="importJSON(event)" /></label>
+    </div>
+
+    <div class="card">
+      <div class="sec"><span>1. التعريف، الحوكمة، والمواءمة</span><button class="help-btn" onclick="toggleHelp('h1')">؟ شرح ومعادلات</button></div>
+      <div class="help" id="h1">
+        <strong>الفرق بين الأنواع الثلاثة في v16:</strong>
+        <ul>
+          <li><b>حكومي:</b> قطاعاته (أمن عام ومنشآت، خدمات رقمية وبلدية، رقابة وامتثال وطني، صحة عامة) — أولوية NFCRM وNCA ECC والخدمة العامة.</li>
+          <li><b>شبه حكومي:</b> قطاعاته (مشاريع كبرى وبنية تحتية، مرافق وطاقة استراتيجية، صناديق وتمويل تنموي) — يوازن بين الحوكمة الوطنية والجدوى.</li>
+          <li><b>قطاع خاص:</b> قطاعاته (بنوك وتمويل، تطوير عقاري تجاري، تجزئة وضيافة، نقل ولوجستيات) — تركيز على الربحية وSLA وZATCA.</li>
+          <li><b>توليد السيناريوهات التلقائي:</b> يركّب سيناريو واقعياً (محفز + أثر + سياق تشغيلي) مع ضبط الاحتمالية والأثر وتفصيل SLE تلقائياً.</li>
+        </ul>
+        <div class="formula">ALE_Inherent = ARO × SLE  |  ALE_Residual = ALE_Inherent × (1 - Eff/100)  |  Range = [ALE_Residual × (1 - Conf), ALE_Residual × (1 + Conf)]</div>
+      </div>
+      <div class="grid4">
+        <div class="full">
+          <label>وصف الخطر <span class="hint">سيناريو مختصر أو مولّد تلقائياً</span></label>
+          <input id="title" oninput="onTitle()" placeholder="مثال: اختراق بوابة دفع، تعطل كاميرات منشأة، تأخر تسليم مشروع..." />
+          <div class="smart">
+            <div><strong id="smartText">بانتظار الكتابة</strong> <span class="pill" id="smartScore">—</span> <span id="smartHits" style="color:var(--muted)"></span></div>
+            <div class="meta">
+              <button type="button" class="chip" id="lockBtn" onclick="toggleLock()">تلقائي</button>
+              <button type="button" class="chip" onclick="classify(true)">ربط</button>
+              <button type="button" class="chip" onclick="generateScenario(true)">توليد</button>
+            </div>
+          </div>
+        </div>
+        <div><label>التصنيف الرئيسي <span class="hint">خاص بالقطاع</span></label><select id="cat" onchange="onCatChange()"></select></div>
+        <div><label>التصنيف الفرعي <span class="hint">معامل أثر</span></label><select id="sub" onchange="lockManual();syncPlanFromScenario();calc()"></select></div>
+        <div><label>المالك</label><input id="owner" placeholder="مدير المخاطر" /></div>
+        <div><label>الإدارة</label><input id="dept" placeholder="GRC / العمليات" /></div>
+        <div><label>الحالة</label><select id="status"><option>مفتوح</option><option>قيد المعالجة</option><option>مغلق</option></select></div>
+        <div><label>الإغلاق (يوم)</label><input type="number" id="days" min="1" max="730" value="30" /></div>
+        <div><label>المراجعة</label><input type="date" id="review" /></div>
+        <div><label>الثقة</label><select id="conf" onchange="calc()"><option value="0.5">خبرة ±50%</option><option value="0.3" selected>تاريخي ±30%</option><option value="0.15">تدقيق ±15%</option></select></div>
+      </div>
+
+      <div class="align-card">
+        <div class="align-top"><span>المواءمة المرجعية والضوابط</span><span class="pill" id="scopeBadge">متكامل</span></div>
+        <div class="std-strip" id="stdStrip"></div>
+        <div class="align-inputs">
+          <div><label>معيار إضافي</label><input id="extraStd" oninput="calc()" placeholder="SAMA CSF / NCA ECC / NFCRM / PDPL" /></div>
+          <div><label>النطاق</label><select id="scope" onchange="calc()"><option>متكامل</option><option>وطني</option><option>محلي</option><option>دولي</option></select></div>
+          <div><label>ضابط مخصص</label><input id="extraCtrl" oninput="calc()" placeholder="بوابة AI / عقد بديل" /></div>
+        </div>
+      </div>
+
+      <div class="grid3" style="margin-top:9px">
+        <div class="box mit">
+          <div class="sec"><span>الضوابط</span><span class="pill" id="effPill">0%</span></div>
+          <div id="mitList"></div>
+          <label style="margin-top:5px">فعالية إضافية (%)</label>
+          <input type="number" id="extraEff" min="0" max="70" value="20" oninput="calc()" />
+        </div>
+        <div class="box res">
+          <div class="sec">
+            <span>خطة الاستجابة (Response)</span>
+            <button type="button" class="chip active" id="planModeBtn" onclick="togglePlanDetail()">تفصيلي</button>
+          </div>
+          <div class="plan-meta" id="resMeta"></div>
+          <ol id="resList"></ol>
+        </div>
+        <div class="box rec">
+          <div class="sec">
+            <span>خطة التعافي (Recovery)</span>
+            <span class="pill" id="rtoBadge">RTO / RPO</span>
+          </div>
+          <div class="plan-meta" id="recMeta"></div>
+          <ol id="recList"></ol>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec"><span>2. الحساب الكمي، SLE، والشهية</span><button class="help-btn" onclick="toggleHelp('h2')">؟ شرح ومعادلات</button></div>
+      <div class="help" id="h2">
+        <strong>آلية الاحتساب:</strong> المبلغ المخصص يتجاوز التفصيل (غرامات + توقف + تعويض)، وهما يتجاوزان الأثر الأساسي × معامل الفرع.
+        <div class="formula">SLE = Base_SLE_Source × (1 + 0.25 × (Assets - 1))  |  Eff_Mult = Π(1 - g_i) × (1 - ExtraEff/100)</div>
+      </div>
+      <div class="grid4">
+        <div><label>العملة</label><select id="curr" onchange="calc()"><option value="SAR" selected>SAR</option><option value="USD">USD</option><option value="EUR">EUR</option></select></div>
+        <div><label>الفعالية</label><select id="model" onchange="calc()"><option value="mult" selected>ضربي تراكمي</option><option value="add">جمعي (95%)</option></select></div>
+        <div><label>المواقع</label><input type="number" id="assets" min="1" max="1000" value="1" oninput="calc()" /></div>
+        <div><label>SLE مخصص</label><input type="number" id="customSle" min="0" oninput="calc()" /></div>
+        <div><label>غرامات</label><input type="number" id="fine" min="0" value="0" oninput="calc()" /></div>
+        <div><label>توقف</label><input type="number" id="down" min="0" value="0" oninput="calc()" /></div>
+        <div><label>تعويض</label><input type="number" id="rep" min="0" value="0" oninput="calc()" /></div>
+        <div><label>الشهية (SAR / P×I)</label><div class="meta"><input type="number" id="appSar" min="0" value="1500000" oninput="calc()" /><input type="number" id="appScore" min="1" max="25" value="11" oninput="calc()" style="max-width:66px" /></div></div>
+      </div>
+      <div class="alert" id="alert"></div>
+    </div>
+
+    <div class="card">
+      <div class="sec"><span>3. الاحتمالية، الأثر، ومصفوفة 5×5</span><button class="help-btn" onclick="toggleHelp('h3')">؟ شرح ومعادلات</button></div>
+      <div class="help" id="h3">اختر الاحتمالية (ARO) والأثر (SLE) أو انقر على أي خلية في المصفوفة 5×5.<div class="formula">Savings = ALE_Inherent - ALE_Residual  |  Score = P × I (1..25)</div></div>
+      <div class="matrix">
+        <div id="probList"></div><div id="impList"></div><table class="hm" id="hm"></table>
+      </div>
+      <div class="grid4" style="margin:9px 0">
+        <div class="kpi"><strong id="kInh">0</strong><span>ALE كامن</span></div>
+        <div class="kpi warn"><strong id="kRes">0</strong><span>ALE متبقي</span></div>
+        <div class="kpi ok"><strong id="kSav">0</strong><span>الوفر</span></div>
+        <div class="kpi" id="kApp"><strong id="kAppTxt">—</strong><span>الشهية</span></div>
+      </div>
+      <div class="box meta" style="justify-content:space-between"><span id="outMeta">—</span><span id="outSle" style="direction:ltr">—</span><span id="outRange" style="direction:ltr">—</span></div>
+      <div class="bar" style="margin-top:9px">
+        <button class="btn b-gold" onclick="saveRisk()">حفظ / تحديث</button>
+        <button class="btn b-green" onclick="exportExcel()">Excel (.xls)</button>
+        <button class="btn b-amber" onclick="exportPBI()">Power BI (.json)</button>
+        <button class="btn b-red" onclick="renderPrint();window.print()">PDF تنفيذي</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec"><span>4. السجل التنفيذي</span><button class="help-btn" onclick="toggleHelp('h4')">؟ شرح</button></div>
+      <div class="help" id="h4">أعلى 5 مخاطر حسب ALE المتبقي وبطاقات السجل الكاملة القابلة للتصدير.</div>
+      <div class="grid2" style="margin-bottom:8px"><div class="box" id="execTop">—</div><div class="box" id="execTot">—</div></div>
+      <div id="regList"></div>
+    </div>
+
+    <div class="disclaimer">نموذج محاكاة وفرز كمي أولي لأغراض الحوكمة والعرض — تُعاير الافتراضات والشهية وفق منهجية الجهة المعتمدة.</div>
+    <div class="foot">Mohammed Al-Manzalawi • KSA QRA Studio v16</div>
+  </div>
+
+  <script>
+    const KEY = "qra_ksa_v16";
+    const FX = { SAR:1, USD:.2667, EUR:.245 };
+
+    const SECTOR_DATA = {
+      gov: {
+        label:"حكومي (KSA Gov)", desc:"أولوية NFCRM وNCA ECC والخدمة العامة", scope:"وطني",
+        industries: {
+          gov_sec: { label:"أمن عام ومنشآت حساسة", sar:2500000, score:9, std:"NFCRM • NFPA 1600 • NCA OT", cats: {
+            "الأمن الميداني والمنشآت": {
+              t:["أمن","دخول","محيطي","منشأة"],
+              s:[["اختراق محيط منشأة حساسة",1.5],["فشل التحقق والبوابات",1.35],["تأخر الاستجابة الميدانية",1.4]],
+              m:[["مراقبة محيطية 24/7",15],["بروتوكول إسناد مشترك",15],["تدقيق جاهزية",10]],
+              plan:{
+                sla:"< 15 دقيقة", rto:"< 4 ساعات", rpo:"0 بيانات مفقودة",
+                owner:"قائد الأمن الميداني / EOC",
+                r:[
+                  {t:"تطويق الموقع وعزل المنطقة المتأثرة.",sla:"0–15 د",role:"المشرف الميداني",ev:"سجل إغلاق البوابات",why:"منع اتساع نطاق التسلل أو الإضرار بالمنشأة.",gate:"تأكيد العزل البصري والإلكتروني من غرفة العمليات."},
+                  {t:"تفعيل العمليات والإسناد المشترك.",sla:"15–45 د",role:"مدير EOC",ev:"أمر التفعيل الرسمي",why:"توحيد القيادة الميدانية وتجنب تضارب التعليمات.",gate:"ربط القنوات الصوتية والبيانية مع الجهات المساندة."},
+                  {t:"إبلاغ القيادة وتوثيق الأدلة الجنائية.",sla:"< 60 د",role:"GRC / الأمن",ev:"تقرير أولي مختوم",why:"الحفاظ على سلامة سلسلة الأدلة والالتزام بالبلاغات النظامية.",gate:"اعتماد موجز الحادث من مدير المشروع."}
+                ],
+                c:[
+                  {t:"سد الثغرات وتحديث صلاحيات الدخول.",sla:"2–6 س",role:"الأمن المادي/IT",ev:"تقرير فحص المنافذ",why:"إغلاق نقطة الدخول قبل إعادة فتح المسارات.",gate:"اجتياز اختبار تحقق مزدوج بدون إنذارات كاذبة."},
+                  {t:"تحديث الانتشار وإعادة التموضع.",sla:"6–24 س",role:"العمليات",ev:"مخطط انتشار محدّث",why:"معالجة نقاط الضعف المكتشفة أثناء الحادث.",gate:"اعتماد التوزيع من لجنة الطوارئ."},
+                  {t:"تقرير الحادث والدروس المستفادة (RCA).",sla:"48–72 س",role:"إدارة المخاطر",ev:"محضر RCA + CAPA",why:"تحويل الحادث إلى تحسين مؤسسي وربطه بسجل المخاطر.",gate:"تحديث مؤشر الجاهزية في لوحة Power BI."}
+                ]
+              },
+              std:["الأنظمة الأمنية","تنسيق الجهات","ISO 22301","Access"]
+            },
+            "الطوارئ والعمليات (EOC)": {
+              t:["طوارئ","eoc","أزمة"],
+              s:[["تعطل مركز العمليات",1.45],["انقطاع الاتصالات الحرجة",1.4],["تضارب البلاغات",1.25]],
+              m:[["بدائل اتصال مشفرة",15],["تمارين EOC",15],["تحديث SOP",10]],
+              plan:{
+                sla:"< 10 دقائق", rto:"< 2 ساعة", rpo:"< 5 دقائق",
+                owner:"مدير مركز العمليات (EOC)",
+                r:[
+                  {t:"تشغيل الموقع البديل (DR-EOC).",sla:"0–20 د",role:"قائد المناوبة",ev:"إقرار التحويل",why:"ضمان استمرار القيادة والسيطرة دون فراغ تشغيلي.",gate:"اكتمال تسجيل 100% من المشغلين على البديل."},
+                  {t:"توحيد القيادة وقناة البلاغات الرسمية.",sla:"20–40 د",role:"المتحدث/GRC",ev:"نشرة موحدة",why:"منع الشائعات والتعارض بين التقارير الميدانية.",gate:"اعتماد نص البلاغ من صاحب الصلاحية."},
+                  {t:"إشعار الجهات ذات العلاقة.",sla:"< 60 د",role:"العلاقات/الامتثال",ev:"إيصال الإشعار",why:"الالتزام بمتطلبات التنسيق الوطني للطوارئ.",gate:"تأكيد الاستلام من غرف العمليات الشريكة."}
+                ],
+                c:[
+                  {t:"استعادة الربط الرئيسي والتحقق من التزامن.",sla:"2–4 س",role:"البنية التحتية",ev:"اختبار Failback",why:"العودة للوضع الطبيعي بأقل زمن توقف.",gate:"ثبات الشبكة والزمن الفعلي لمدة ساعة."},
+                  {t:"مراجعة السجلات وقياس زمن الاستجابة.",sla:"24 س",role:"الجودة/المخاطر",ev:"بطاقة SLA",why:"رصد الفجوات الزمنية في التصعيد.",gate:"توثيق الانحرافات في سجل الالتزام."},
+                  {t:"تحديث الخطة وإجراء تمرين تحقق.",sla:"7 أيام",role:"BCM",ev:"نسخة SOP معتمدة",why:"التحقق من فاعلية التعديلات عملياً.",gate:"نسبة نجاح لا تقل عن 90% في التمرين."}
+                ]
+              },
+              std:["الدفاع المدني","جاهزية EOC","NFPA 1600","Failover"]
+            }
+          }},
+          gov_digital: { label:"خدمات رقمية وبلدية", sar:1200000, score:10, std:"DGA • NCA ECC • PDPL", cats: {
+            "الخدمات والمنصات الوطنية": {
+              t:["منصة","بوابة","بيانات","pdpl"],
+              s:[["توقف منصة خدمات عامة",1.4],["تسريب بيانات مستفيدين",1.5],["ضعف جودة السجلات",1.25]],
+              m:[["DLP وتشفير",15],["مراقبة SLA",15],["اختبارات دورية",10]],
+              plan:{
+                sla:"< 15 دقيقة", rto:"< 4 ساعات", rpo:"< 15 دقيقة",
+                owner:"مدير المنصة / DPO",
+                r:[
+                  {t:"تفعيل المسار البديل وعزل الجلسات المتأثرة.",sla:"0–15 د",role:"SOC / SRE",ev:"سجل العزل",why:"إيقاف نزيف البيانات وتقليل أثر التوقف على المستفيدين.",gate:"إبطال الرموز والمفاتيح المكشوفة."},
+                  {t:"إشعار DPO والجهات الرقابية (NCA/SDAIA).",sla:"حسب النظام",role:"الامتثال/القانونية",ev:"مسودة الإشعار",why:"الوفاء بالمهل النظامية لحماية البيانات الشخصية.",gate:"مراجعة الأثر القانوني واعتماد الإرسال."},
+                  {t:"تفعيل صفحة حالة واضحة للمستفيدين.",sla:"< 30 د",role:"تجربة المستفيد",ev:"تنويه رسمي",why:"خفض الضغط على مراكز الاتصال ومنع البلاغات المكررة.",gate:"نشر موعد التحديث التالي."}
+                ],
+                c:[
+                  {t:"استعادة آمنة من نسخة نظيفة موثقة.",sla:"2–4 س",role:"هندسة المنصة",ev:"تقرير سلامة Hash",why:"تجنب إعادة إدخال البرمجيات الخبيثة.",gate:"نجاح فحوصات التكامل والدخان."},
+                  {t:"معالجة الثغرة وتدوير الأسرار.",sla:"6–24 س",role:"الأمن السيبراني",ev:"تذكرة إغلاق",why:"منع تكرار الاستغلال عبر نفس المتجه.",gate:"فحص خارجي يؤكد خلو الثغرة."},
+                  {t:"تقرير الامتثال وتحديث سجل المعالجة.",sla:"72 س",role:"DPO / GRC",ev:"ملف الإغلاق",why:"إثبات المعالجة أمام المدققين والجهات الرقابية.",gate:"اعتماد اللجنة التنفيذية للحوكمة."}
+                ]
+              },
+              std:["DGA • PDPL","التحول الرقمي","ISO 27001","Zero Trust"]
+            }
+          }},
+          gov_health: { label:"صحة عامة ومستشفيات", sar:1500000, score:9, std:"CBAHI • PDPL • ISO 22301", cats: {
+            "سلامة المرضى والعدوى": {
+              t:["عدوى","مستشفى","مريض","دواء"],
+              s:[["تفشي عدوى داخلية",1.45],["نقص أدوية حرجة",1.4],["تعطل أنظمة HIS",1.35]],
+              m:[["مكافحة العدوى IPC",15],["مخزون أمان",15],["تدقيق وصفات",10]],
+              plan:{
+                sla:"< 20 دقيقة", rto:"< 3 ساعات", rpo:"0 سجلات سريرية",
+                owner:"المدير الطبي / IPC",
+                r:[
+                  {t:"عزل الحالات وتفعيل مسارات الفرز.",sla:"0–20 د",role:"مكافحة العدوى",ev:"نموذج عزل",why:"كسر سلسلة انتقال العدوى وحماية الطواقم.",gate:"تأمين غرف العزل ومعدات الوقاية."},
+                  {t:"تفعيل خطة الجودة والبدائل العلاجية.",sla:"30–60 د",role:"الصيدلة السريرية",ev:"قائمة البدائل",why:"استمرار الرعاية الحرجة دون انقطاع.",gate:"اعتماد البدائل من اللجنة العلاجية."},
+                  {t:"إبلاغ الجهات الصحية المختصة.",sla:"< 2 س",role:"الشؤون الصحية",ev:"بلاغ رسمي",why:"دعم الرصد الوبائي الوطني.",gate:"تأكيد استلام البلاغ."}
+                ],
+                c:[
+                  {t:"تعقيم شامل وإعادة التحقق الميكروبي.",sla:"6–24 س",role:"الخدمات المساندة",ev:"شهادة تعقيم",why:"ضمان بيئة آمنة لإعادة التشغيل.",gate:"نتائج مسحات مطابقة للمعايير."},
+                  {t:"تدريب الكوادر وتحديث البروتوكول.",sla:"7 أيام",role:"التدريب/الجودة",ev:"سجل حضور",why:"رفع الالتزام السلوكي بالمعايير.",gate:"تقييم عملي ناجح."},
+                  {t:"مراجعة سجل السلامة وCBAHI.",sla:"14 يوم",role:"إدارة المخاطر",ev:"تقرير CAPA",why:"جاهزية الاعتماد والرقابة.",gate:"إغلاق الملاحظات في النظام."}
+                ]
+              },
+              std:["CBAHI","سلامة المرضى","ISO 45001","IPC"]
+            }
+          }}
+        }
+      },
+      semigov: {
+        label:"شبه حكومي (Semi-Gov / PIF)", desc:"مواءمة NFCRM وISO 31000/22301 مع انضباط مالي", scope:"متكامل",
+        industries: {
+          semi_infra: { label:"مشاريع كبرى وبنية تحتية", sar:2000000, score:11, std:"NFCRM • ISO 21500 • ISO 45001", cats: {
+            "الجدولة والمقاولون الاستراتيجيون": {
+              t:["مشروع","مقاول","تأخير","ميزانية"],
+              s:[["تأخر مسار حرج",1.4],["إعسار مقاول رئيسي",1.5],["تجاوز ميزانية المشروع",1.35]],
+              m:[["ضمانات ودفعات مرحلية",15],["مراقبة EVM",15],["مقاولون بدلاء",10]],
+              plan:{
+                sla:"< 24 ساعة", rto:"< 5 أيام عمل", rpo:"تحديث أسبوعي",
+                owner:"مدير البرنامج / العقود",
+                r:[
+                  {t:"تقييم المطالبات وتجميد الدفعات غير المستحقة.",sla:"0–24 س",role:"العقود/المالية",ev:"مذكرة تقييم",why:"حماية التدفقات النقدية والضمانات البنكية.",gate:"اعتماد موقف المستخلص من PMO."},
+                  {t:"إشعار رسمي وتفعيل بنود العقد.",sla:"24–48 س",role:"الشؤون القانونية",ev:"خطاب إنذار",why:"حفظ الحقوق التعاقدية قبل أي نزاع.",gate:"توثيق التسليم الرسمي."},
+                  {t:"إعادة جدولة المسار الحرج (Fast-Tracking).",sla:"3–5 أيام",role:"التخطيط",ev:"جدول بديل",why:"تقليص الأثر على تاريخ التسليم الاستراتيجي.",gate:"اعتماد اللجنة التنفيذية للمشروع."}
+                ],
+                c:[
+                  {t:"تفعيل المقاولين البدلاء أو تقسيم الحزم.",sla:"5–15 يوم",role:"المشتريات",ev:"ترسية طارئة",why:"استعادة وتيرة التنفيذ الميداني.",gate:"اكتمال التأهيل الأمني والسلامة."},
+                  {t:"تسوية العقود وتحديث المخصصات.",sla:"30 يوم",role:"المالية/القانونية",ev:"ملحق تسوية",why:"إغلاق الالتزامات المالية بدقة.",gate:"موافقة التدقيق الداخلي."},
+                  {t:"تحديث الحوكمة ومؤشرات EVM.",sla:"دوري",role:"GRC / PMO",ev:"لوحة متابعة",why:"منع تكرار الانحرافات في المراحل القادمة.",gate:"عودة SPI/CPI للنطاق المقبول."}
+                ]
+              },
+              std:["حوكمة المشاريع","الرقابة","ISO 21500 • FIDIC","EVM"]
+            },
+            "السلامة والبيئة للمشاريع": {
+              t:["سلامة","بيئة","إصابة","حريق"],
+              s:[["إصابة جسيمة في موقع",1.5],["مخالفة بيئية",1.35],["تعطل معدات ثقيلة",1.3]],
+              m:[["PTW صارم",15],["رصد بيئي",15],["تفتيش يومي",10]],
+              plan:{
+                sla:"< 5 دقائق", rto:"< 24 ساعة", rpo:"0 سجلات مفقودة",
+                owner:"مدير HSE / مدير الموقع",
+                r:[
+                  {t:"إيقاف فوري للعمل وتأمين المنطقة الخطرة.",sla:"0–5 د",role:"مشرف HSE",ev:"أمر إيقاف",why:"منع وقوع إصابات إضافية أو تلوث أوسع.",gate:"فصل الطاقة وعزل المعدات."},
+                  {t:"إسعاف وإبلاغ الجهات (الهلال الأحمر/الدفاع).",sla:"< 10 د",role:"الطوارئ",ev:"رقم البلاغ",why:"إنقاذ الأرواح وتقليل شدة الإصابة.",gate:"تسليم الحالة للفرق الطبية."},
+                  {t:"حفظ الأدلة وتجميد موقع الحادث.",sla:"< 30 د",role:"الأمن/HSE",ev:"صور وقياسات",why:"دعم التحقيق النظامي والتأميني.",gate:"اعتماد التحرير من الجهة المختصة."}
+                ],
+                c:[
+                  {t:"تحقيق الجذور (RCA) وتحديد الإجراءات.",sla:"48–72 س",role:"HSE / المخاطر",ev:"تقرير RCA",why:"معالجة السبب الجذري وليس العرض فقط.",gate:"اعتماد التوصيات من الإدارة العليا."},
+                  {t:"تأهيل المقاول وتجديد تصاريح PTW.",sla:"3–7 أيام",role:"التشغيل/HSE",ev:"اعتماد PTW",why:"التحقق من الكفاءة والالتزام قبل الاستئناف.",gate:"اجتياز جولة تفتيش مشتركة."},
+                  {t:"تحديث سجل المخاطر واللوحة التنفيذية.",sla:"7 أيام",role:"GRC",ev:"تحديث السجل",why:"عكس الأثر الفعلي على الشهية والامتثال.",gate:"نشر التحديث في الاجتماع الدوري."}
+                ]
+              },
+              std:["البيئة والسلامة","اشتراطات البناء","ISO 45001 • 14001","PTW"]
+            }
+          }},
+          semi_energy: { label:"مرافق وطاقة استراتيجية", sar:3000000, score:10, std:"NCA OTCC • NFPA • ISO 22301", cats: {
+            "أمن OT والمنشآت": {
+              t:["scada","ot","طاقة","انقطاع"],
+              s:[["اختراق شبكات OT/ICS",1.55],["انقطاع إمداد استراتيجي",1.5],["تسرب مواد خطرة",1.5]],
+              m:[["عزل OT وDMZ",15],["أنظمة SIS",15],["صيانة تنبؤية",10]],
+              plan:{
+                sla:"< 10 دقائق", rto:"< 3 ساعات", rpo:"0 أوامر مفقودة",
+                owner:"مدير OT / العمليات الصناعية",
+                r:[
+                  {t:"فصل آمن للوحدات المتأثرة وتفعيل SIS.",sla:"0–10 د",role:"مهندس التحكم",ev:"سجل الفصل",why:"حماية السلامة الفيزيائية ومنع تلف المعدات.",gate:"استقرار القراءات ضمن الحدود الآمنة."},
+                  {t:"تفعيل الطوارئ والتحويل البديل.",sla:"10–30 د",role:"غرفة التحكم",ev:"أمر التحويل",why:"تقليل انقطاع الإمداد عن المستفيدين.",gate:"توازن الأحمال على المسار البديل."},
+                  {t:"إبلاغ OTCC والجهات التنظيمية.",sla:"< 60 د",role:"الأمن الصناعي",ev:"إشعار رسمي",why:"الامتثال للأطر السيبرانية الصناعية.",gate:"تأكيد استلام البلاغ."}
+                ],
+                c:[
+                  {t:"فحص البرمجيات/الأجهزة وإعادة التشغيل.",sla:"2–6 س",role:"OT / الصيانة",ev:"قائمة فحص",why:"ضمان سلامة التشغيل قبل الربط.",gate:"تشغيل تجريبي ناجح."},
+                  {t:"تحديث القوائم البيضاء والعزل الشبكي.",sla:"24–72 س",role:"الأمن السيبراني",ev:"تحديث Firewall",why:"سد ثغرات الربط بين IT وOT.",gate:"مراجعة التغيير من CAB."},
+                  {t:"تقرير OT النهائي وتحديث خطة BCP.",sla:"5 أيام",role:"المخاطر",ev:"تقرير فني",why:"رفع المرونة أمام الهجمات المركبة.",gate:"اعتماد لجنة الطوارئ."}
+                ]
+              },
+              std:["NCA OTCC","السلامة الصناعية","IEC 62443","SIS"]
+            }
+          }},
+          semi_fund: { label:"صناديق وتمويل تنموي", sar:1800000, score:11, std:"COSO • IFRS • ISO 31000", cats: {
+            "المحافظ والتركز الاستثماري": {
+              t:["استثمار","محفظة","تقييم","سيولة"],
+              s:[["هبوط تقييم أصل رئيسي",1.4],["تعثر شريك استراتيجي",1.35],["مخالفة حوكمة/إفصاح",1.3]],
+              m:[["تنويع المحفظة",15],["اختبارات إجهاد",15],["تدقيق مستقل",10]],
+              plan:{
+                sla:"< 24 ساعة", rto:"< 3 أيام عمل", rpo:"لقطة يومية",
+                owner:"لجنة المخاطر والاستثمار",
+                r:[
+                  {t:"عقد اجتماع طارئ للجنة الاستثمار والمخاطر.",sla:"< 24 س",role:"أمانة اللجنة",ev:"محضر عاجل",why:"اتخاذ قرار منضبط قبل تفاقم الخسارة.",gate:"تحديد سقف التعرض المسموح."},
+                  {t:"حماية السيولة وتجميد الالتزامات غير الملزمة.",sla:"24–48 س",role:"الخزينة",ev:"تقرير سيولة",why:"الحفاظ على كفاية رأس المال.",gate:"تأكيد تغطية الالتزامات قصيرة الأجل."},
+                  {t:"إفصاح منضبط وفق الحوكمة.",sla:"حسب اللائحة",role:"الحوكمة/الالتزام",ev:"مسودة إفصاح",why:"الالتزام بالشفافية وحماية السمعة.",gate:"اعتماد الإدارة التنفيذية."}
+                ],
+                c:[
+                  {t:"إعادة هيكلة المحفظة أو التخارج المرحلي.",sla:"15–30 يوم",role:"إدارة الأصول",ev:"خطة إعادة وزن",why:"خفض التركز وتحسين العائد المعدّل للمخاطر.",gate:"تنفيذ الصفقات ضمن الحدود."},
+                  {t:"تحديث سياسة الشهية واختبارات الإجهاد.",sla:"30 يوم",role:"ERM",ev:"مصفوفة محدثة",why:"مواءمة الحدود مع المتغيرات السوقية.",gate:"اعتماد مجلس الإدارة."},
+                  {t:"تقرير مراجعة مستقل للجنة التدقيق.",sla:"ربع سنوي",role:"التدقيق الداخلي",ev:"تقرير مستقل",why:"تأكيد موضوعية التقييمات.",gate:"إغلاق الملاحظات."}
+                ]
+              },
+              std:["الإفصاح","الحوكمة","COSO • IFRS","Stress Test"]
+            }
+          }}
+        }
+      },
+      private: {
+        label:"قطاع خاص (Private)", desc:"تركيز على الربحية، SLA، وZATCA", scope:"دولي",
+        industries: {
+          priv_bank: { label:"بنوك وتمويل (SAMA)", sar:1500000, score:9, std:"SAMA CSF • PCI-DSS • PDPL", cats: {
+            "الاحتيال والمدفوعات": {
+              t:["احتيال","دفع","swift","بطاقات"],
+              s:[["احتيال في التحويلات",1.5],["هجوم بوابة دفع",1.4],["تلاعب داخلي",1.4]],
+              m:[["كشف فوري",15],["اعتماد مزدوج",15],["فصل صلاحيات",10]],
+              plan:{
+                sla:"< 5 دقائق", rto:"< 2 ساعة", rpo:"0 معاملات مفقودة",
+                owner:"مكافحة الاحتيال / العمليات",
+                r:[
+                  {t:"تجميد الحسابات والقنوات المشبوهة فوراً.",sla:"0–5 د",role:"مراقبة الاحتيال",ev:"أمر تجميد",why:"وقف التحويلات غير المصرح بها لحظياً.",gate:"تأكيد إيقاف المسار."},
+                  {t:"تفعيل فريق الاستجابة وإيقاف الصلاحيات.",sla:"5–15 د",role:"الأمن/الموارد",ev:"سجل تعليق",why:"منع التلاعب الداخلي المستمر.",gate:"سحب الوصول المميز."},
+                  {t:"إشعار SAMA والجهات المعنية.",sla:"حسب الإطار",role:"الالتزام",ev:"بلاغ نظامي",why:"الوفاء بالمتطلبات الرقابية المالية.",gate:"تأكيد الإرسال."}
+                ],
+                c:[
+                  {t:"استرداد الأموال والتنسيق مع البنوك المقابلة.",sla:"24–72 س",role:"المدفوعات/القانونية",ev:"طلب استرداد",why:"تعظيم نسبة الاسترداد المالي.",gate:"توثيق التسويات."},
+                  {t:"تحديث قواعد الكشف والاعتماد المزدوج.",sla:"24 س",role:"المخاطر",ev:"قاعدة محدثة",why:"سد الثغرة السلوكية أو التقنية.",gate:"اختبار على بيئة المحاكاة."},
+                  {t:"توعية وتدقيق داخلي استباقي.",sla:"7 أيام",role:"التدقيق/GRC",ev:"تقرير مراجعة",why:"تعزيز الضوابط الوقائية.",gate:"اعتماد الإغلاق."}
+                ]
+              },
+              std:["SAMA المدفوعات","مكافحة الاحتيال","PCI-DSS","Dual Control"]
+            },
+            "السيولة والائتمان": {
+              t:["سيولة","ائتمان","تعثر"],
+              s:[["شح سيولة مفاجئ",1.45],["ارتفاع التعثر",1.35],["فجوة آجال",1.3]],
+              m:[["خطوط سيولة",15],["Stress Test",15],["حدود تركز",10]],
+              plan:{
+                sla:"< 12 ساعة", rto:"< 24 ساعة", rpo:"موقف لحظي",
+                owner:"أمين الخزينة / CRO",
+                r:[
+                  {t:"تفعيل خطة الطوارئ للسيولة (CFP).",sla:"< 12 س",role:"الخزينة",ev:"تقرير سيولة",why:"تأمين الالتزامات الفورية.",gate:"تأكيد توفر السيولة."},
+                  {t:"عقد اللجنة المالية وتشديد الإقراض.",sla:"24 س",role:"المخاطر الائتمانية",ev:"قرار ائتماني",why:"كبح نمو التعثر.",gate:"تحديث الحدود."},
+                  {t:"مراجعة حدود التركز والضمانات.",sla:"48 س",role:"الائتمان",ev:"مراجعة محفظة",why:"تحسين جودة الأصول.",gate:"اعتماد CRO."}
+                ],
+                c:[
+                  {t:"إعادة هيكلة التمويل والآجال.",sla:"7–14 يوم",role:"المالية",ev:"جدولة تمويل",why:"إعادة التوازن للميزانية.",gate:"اعتماد المجلس."},
+                  {t:"تحديث السياسة والنماذج.",sla:"30 يوم",role:"المخاطر",ev:"سياسة محدثة",why:"مواءمة الضوابط مع الدورة الحالية.",gate:"نشر التحديث."},
+                  {t:"تقرير متابعة للجنة المخاطر.",sla:"شهري",role:"GRC",ev:"عرض تنفيذي",why:"ضمان الاستدامة.",gate:"إغلاق التنبيه."}
+                ]
+              },
+              std:["SAMA السيولة","الرقابة","Basel • COSO","Liquidity"]
+            }
+          }},
+          priv_re: { label:"تطوير عقاري تجاري", sar:900000, score:12, std:"IFRS • ISO 31000 • ZATCA", cats: {
+            "الشواغر والتحصيل التجاري": {
+              t:["إيجار","شواغر","عقار","تحصيل"],
+              s:[["ارتفاع الشواغر",1.35],["تعثر المستأجرين",1.3],["هبوط الإيجارات",1.25]],
+              m:[["عقود طويلة الأجل",15],["تنويع المستأجرين",15],["تأمين إيجاري",10]],
+              plan:{
+                sla:"< 48 ساعة", rto:"< 7 أيام", rpo:"تحديث يومي",
+                owner:"مدير التأجير والتحصيل",
+                r:[
+                  {t:"إطلاق عروض تأجير انتقائية وحوافز مرنة.",sla:"48 س",role:"التأجير",ev:"خطة عروض",why:"تسريع إشغال المساحات الشاغرة.",gate:"اعتماد الحد الأدنى للعائد."},
+                  {t:"جدولة تحصيل وتفعيل الضمانات.",sla:"3–5 أيام",role:"التحصيل/القانونية",ev:"خطة سداد",why:"تقليل الديون المتعثرة.",gate:"تحديث أعمار الديون."},
+                  {t:"مراجعة الحملات والتمركز التجاري.",sla:"7 أيام",role:"التسويق",ev:"تقرير أداء",why:"رفع جودة الزيارات.",gate:"إعادة توجيه الميزانية."}
+                ],
+                c:[
+                  {t:"تعديل مزيج التشغيل والأنشطة.",sla:"30 يوم",role:"إدارة الأملاك",ev:"مخطط مزيج",why:"رفع الجاذبية التجارية.",gate:"توقيع عقود مرساة."},
+                  {t:"تحديث التقييم العقاري وZATCA.",sla:"ربع سنوي",role:"المالية/الضرائب",ev:"إقرار محدث",why:"دقة القوائم والامتثال الضريبي.",gate:"اعتماد المدقق."},
+                  {t:"تقرير الأداء للإدارة.",sla:"شهري",role:"العمليات",ev:"لوحة إشغال",why:"متابعة التعافي المالي.",gate:"تحقيق المستهدف."}
+                ]
+              },
+              std:["الإفصاح","الامتثال","IFRS • ZATCA","Lease Mix"]
+            }
+          }},
+          priv_retail: { label:"تجزئة وضيافة", sar:400000, score:14, std:"SFDA • ZATCA • ISO 22000", cats: {
+            "الجودة والهدر والسمعة": {
+              t:["غذاء","هدر","سمعة","فروع"],
+              s:[["شكوى صحية/تسمم",1.5],["حملة سلبية واسعة",1.4],["ارتفاع الهدر",1.25]],
+              m:[["HACCP وتدقيق",15],["رصد إعلامي",15],["إدارة مخزون",10]],
+              plan:{
+                sla:"< 15 دقيقة", rto:"< 12 ساعة", rpo:"0 دفعات غير متتبعة",
+                owner:"مدير الجودة والعمليات",
+                r:[
+                  {t:"سحب التشغيلة وإيقاف الصنف في الفروع.",sla:"0–15 د",role:"الجودة",ev:"أمر سحب",why:"حماية المستهلك ومنع تكرار الشكوى.",gate:"تأكيد الإتلاف/العزل."},
+                  {t:"إصدار بيان رسمي شفاف وموحد.",sla:"< 60 د",role:"الاتصال",ev:"بيان معتمد",why:"احتواء الأثر الإعلامي.",gate:"نشره عبر القنوات الرسمية."},
+                  {t:"معالجة فورية للعميل وتوثيق الحالة.",sla:"< 2 س",role:"خدمة العملاء",ev:"سجل معالجة",why:"الحفاظ على الثقة.",gate:"إغلاق التذكرة."}
+                ],
+                c:[
+                  {t:"تعقيم الفروع ومراجعة سلسلة التوريد.",sla:"12–24 س",role:"التشغيل/الموردون",ev:"تقرير فحص",why:"ضمان السلامة الغذائية.",gate:"مطابقة HACCP."},
+                  {t:"إعادة تسعير/تدوير المخزون للحد من الهدر.",sla:"48 س",role:"سلاسل الإمداد",ev:"تقرير هدر",why:"استعادة الهامش التشغيلي.",gate:"خفض الهدر للمستهدف."},
+                  {t:"تحديث SOP وتدريب الطواقم.",sla:"7 أيام",role:"التدريب",ev:"محضر تدريب",why:"استدامة الجودة.",gate:"تقييم ميداني."}
+                ]
+              },
+              std:["SFDA • ZATCA","حماية المستهلك","ISO 22000","HACCP"]
+            }
+          }},
+          priv_log: { label:"نقل ولوجستيات", sar:700000, score:12, std:"ZATCA • ISO 28000 • TGA", cats: {
+            "الأسطول والجمارك": {
+              t:["شحن","جمارك","zatca","أسطول"],
+              s:[["تأخر تخليص جمركي",1.35],["حادث شاحنة",1.45],["غرامات ZATCA",1.3]],
+              m:[["GPS وصيانة",15],["تدقيق HS مسبق",15],["ناقلون بدلاء",10]],
+              plan:{
+                sla:"< 30 دقيقة", rto:"< 24 ساعة", rpo:"تتبع لحظي",
+                owner:"مدير الأسطول والجمارك",
+                r:[
+                  {t:"إعادة توجيه الشحنات وتفعيل مسار بديل.",sla:"< 30 د",role:"العمليات",ev:"أمر تحويل",why:"حماية SLA التسليم.",gate:"تأكيد المسار الجديد."},
+                  {t:"تقديم المستندات وتصحيح البيانات.",sla:"< 2 س",role:"التخليص",ev:"ملف منقّح",why:"تسريع الإفراج الجمركي.",gate:"قبول البيان."},
+                  {t:"تقدير الغرامات وتفعيل التغطية.",sla:"< 24 س",role:"المالية/التأمين",ev:"تقدير أولي",why:"ضبط الأثر المالي.",gate:"فتح مطالبة."}
+                ],
+                c:[
+                  {t:"تحديث رموز HS والربط الفوترة (ZATCA).",sla:"3–5 أيام",role:"الامتثال",ev:"مراجعة فوترية",why:"منع الغرامات المتكررة.",gate:"اعتماد الضرائب."},
+                  {t:"مراجعة عقود الناقلين والصيانة.",sla:"14 يوم",role:"المشتريات",ev:"ملحق عقد",why:"رفع موثوقية الأسطول.",gate:"توقيع التحديث."},
+                  {t:"تقرير SLA للعملاء والإدارة.",sla:"شهري",role:"العمليات",ev:"تقرير التزام",why:"إثبات التعافي.",gate:"تحقيق SLA."}
+                ]
+              },
+              std:["ZATCA • النقل","الامتثال","ISO 28000","Fleet"]
+            }
+          }}
+        }
+      }
+    };
+
+    const PROBS = [[1,"نادر جداً",.02],[2,"غير محتمل",.15],[3,"ممكن",.5],[4,"مرجح",1],[5,"شبه مؤكد",3]];
+    const IMPS  = [[1,"ضئيل",25000],[2,"طفيف",100000],[3,"متوسط",400000],[4,"كبير",1800000],[5,"كارثي",8000000]];
+
+    const SCENARIO_BANK = {
+      triggers:["بسبب قصور في الرقابة الدورية","نتيجة تصعيد مفاجئ في الذروة التشغيلية","عقب تحديث غير مختبر للأنظمة","بسبب اعتماد مفرط على مورد واحد","نتيجة فجوة في التدريب الميداني"],
+      contexts:["عبر عدة مواقع نشطة","في نقطة ربط حرجة","خلال ذروة الطلب","أثناء فترة الإغلاق والترحيل","في قناة الخدمة الرئيسية"]
+    };
+
+    let st = { reg:[], p:4, i:5, mit:[0,1], locked:false, planDetail:true, sector:"semigov", industry:"semi_infra", entity:"" };
+    const $ = id => document.getElementById(id);
+    const norm = s => (s||"").toLowerCase().replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").trim();
+    const fmt = sar => (Math.round((+sar||0)*FX[$("curr").value])).toLocaleString("en-US")+" "+$("curr").value;
+    const esc = s => String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+
+    const toggleHelp = id => $(id).classList.toggle("on");
+    const lockManual = () => { st.locked=true; $("lockBtn").textContent="مثبّت"; };
+    const toggleLock = () => { st.locked=!st.locked; $("lockBtn").textContent=st.locked?"مثبّت":"تلقائي"; };
+
+    function togglePlanDetail(){
+      st.planDetail = !st.planDetail;
+      $("planModeBtn").classList.toggle("active", st.planDetail);
+      $("planModeBtn").textContent = st.planDetail ? "تفصيلي" : "مختصر";
+      renderPlans();
+      save();
+    }
+
+    function getSec(){ return SECTOR_DATA[st.sector] || SECTOR_DATA.semigov; }
+    function getInd(){ const s = getSec(); return s.industries[st.industry] || Object.values(s.industries)[0]; }
+    function getCatInfo(){
+      const cats = getInd().cats;
+      return cats[$("cat").value] || Object.values(cats)[0];
+    }
+
+    function fillIndustries(keep=false){
+      const s = getSec();
+      const keys = Object.keys(s.industries);
+      $("industry").innerHTML = keys.map(k=>`<option value="${k}">${s.industries[k].label}</option>`).join("");
+      if(!keep || !keys.includes(st.industry)) st.industry = keys[0];
+      $("industry").value = st.industry;
+    }
+
+    function onSectorChange(){
+      st.sector = $("sector").value;
+      st.locked = false; $("lockBtn").textContent = "تلقائي";
+      fillIndustries(false);
+      applyIndustryDefaults();
+      save(); calc(); renderPrint();
+    }
+    function onIndustryChange(){
+      st.industry = $("industry").value;
+      st.locked = false; $("lockBtn").textContent = "تلقائي";
+      applyIndustryDefaults();
+      save(); calc(); renderPrint();
+    }
+    function applyIndustryDefaults(){
+      const s = getSec(), ind = getInd();
+      $("sectorBadge").textContent = s.label;
+      $("sectorDesc").textContent = s.desc;
+      $("scope").value = s.scope;
+      $("industryBadge").textContent = ind.label;
+      $("extraStd").value = ind.std;
+      $("appSar").value = ind.sar;
+      $("appScore").value = ind.score;
+      fillCats();
+    }
+
+    function fillCats(){
+      const cats = getInd().cats;
+      const keys = Object.keys(cats);
+      $("cat").innerHTML = keys.map(k=>`<option>${k}</option>`).join("");
+      fillSubs();
+    }
+    function onCatChange(){ lockManual(); fillSubs(); calc(); }
+    function fillSubs(){
+      const info = getCatInfo();
+      $("sub").innerHTML = info.s.map(([n,m])=>`<option value="${esc(n)}">${n} (×${m})</option>`).join("");
+      st.mit = [0,1];
+      $("mitList").innerHTML = info.m.map(([t,g],idx)=>`<label class="chk"><input type="checkbox" ${st.mit.includes(idx)?"checked":""} onchange="toggleMit(${idx})"/><span>${t} (+${g}%)</span></label>`).join("");
+      renderPlans();
+    }
+
+    function renderPlans(){
+      const info = getCatInfo();
+      const plan = info.plan || { sla:"< 30 د", rto:"< 4 س", rpo:"< 15 د", owner:"مدير المخاطر", r:[], c:[] };
+      $("rtoBadge").textContent = `RTO: ${plan.rto}`;
+      $("resMeta").innerHTML = `
+        <div class="m-box"><span>زمن الاستجابة SLA</span><b>${esc(plan.sla)}</b></div>
+        <div class="m-box"><span>المسؤول</span><b>${esc(plan.owner)}</b></div>
+        <div class="m-box"><span>نقطة الفقد RPO</span><b>${esc(plan.rpo)}</b></div>
+      `;
+      $("recMeta").innerHTML = `
+        <div class="m-box"><span>هدف التعافي RTO</span><b>${esc(plan.rto)}</b></div>
+        <div class="m-box"><span>القطاع</span><b>${esc(getInd().label)}</b></div>
+        <div class="m-box"><span>المعيار</span><b>${esc(info.std[2]||"ISO 22301")}</b></div>
+      `;
+      const detCls = st.planDetail ? "plan-detail on" : "plan-detail";
+      $("resList").innerHTML = (plan.r||[]).map(item=>`
+        <li class="plan-step">
+          <strong>${esc(item.t)}</strong>
+          <div class="plan-tags">
+            <span class="tag ok">SLA: ${esc(item.sla)}</span>
+            <span class="tag">الدور: ${esc(item.role)}</span>
+            <span class="tag">الدليل: ${esc(item.ev)}</span>
+          </div>
+          <div class="${detCls}">
+            <div><b>السبب/الهدف:</b> ${esc(item.why)}</div>
+            <div><b>شرط الإغلاق (Gate):</b> ${esc(item.gate)}</div>
+          </div>
+        </li>`).join("");
+      $("recList").innerHTML = (plan.c||[]).map(item=>`
+        <li class="plan-step">
+          <strong>${esc(item.t)}</strong>
+          <div class="plan-tags">
+            <span class="tag ok">المدة: ${esc(item.sla)}</span>
+            <span class="tag">الدور: ${esc(item.role)}</span>
+            <span class="tag">الدليل: ${esc(item.ev)}</span>
+          </div>
+          <div class="${detCls}">
+            <div><b>الأثر المتوقع:</b> ${esc(item.why)}</div>
+            <div><b>شرط الاعتماد:</b> ${esc(item.gate)}</div>
+          </div>
+        </li>`).join("");
+    }
+
+    function syncPlanFromScenario(){ renderPlans(); }
+    function toggleMit(i){ st.mit = st.mit.includes(i)?st.mit.filter(x=>x!==i):[...st.mit,i]; calc(); }
+
+    const pickRand = arr => arr[Math.floor(Math.random()*arr.length)];
+
+    function generateScenario(applyToForm=true){
+      const cats = getInd().cats;
+      const catKeys = Object.keys(cats);
+      const catKey = pickRand(catKeys);
+      const info = cats[catKey];
+      const [subName, mult] = pickRand(info.s);
+      const trig = pickRand(SCENARIO_BANK.triggers);
+      const ctx = pickRand(SCENARIO_BANK.contexts);
+      const scenarioTitle = `${subName} ${ctx} — ${trig}`;
+
+      const p = mult >= 1.45 ? pickRand([3,4,5]) : pickRand([2,3,4]);
+      const i = mult >= 1.45 ? pickRand([4,5]) : pickRand([3,4]);
+      const base = IMPS.find(([l])=>l===i)[2] * mult;
+      const fine = Math.round(base * .25);
+      const down = Math.round(base * .45);
+      const rep  = Math.round(base * .30);
+
+      if(applyToForm){
+        st.locked = true; $("lockBtn").textContent = "مثبّت";
+        $("cat").value = catKey;
+        fillSubs();
+        $("sub").value = subName;
+        $("title").value = scenarioTitle;
+        st.p = p; st.i = i;
+        $("fine").value = fine; $("down").value = down; $("rep").value = rep;
+        $("customSle").value = "";
+        $("smartText").textContent = catKey;
+        $("smartScore").textContent = "مولّد";
+        $("smartHits").textContent = `معامل أثر ×${mult}`;
+        drawMatrix(); calc();
+      }
+      return { catKey, subName, scenarioTitle, p, i, fine, down, rep, info };
+    }
+
+    function generateBatch(n=3){
+      const prev = {
+        cat:$("cat").value, sub:$("sub").value, title:$("title").value,
+        p:st.p, i:st.i, fine:$("fine").value, down:$("down").value, rep:$("rep").value,
+        customSle:$("customSle").value
+      };
+      for(let k=0;k<n;k++){
+        const g = generateScenario(true);
+        saveRisk();
+      }
+      $("cat").value = prev.cat; fillSubs(); $("sub").value = prev.sub;
+      $("title").value = prev.title; st.p = prev.p; st.i = prev.i;
+      $("fine").value = prev.fine; $("down").value = prev.down; $("rep").value = prev.rep;
+      $("customSle").value = prev.customSle;
+      drawMatrix(); calc();
+    }
+
+    let tmr;
+    function onTitle(){ clearTimeout(tmr); tmr=setTimeout(()=>classify(!st.locked),90); }
+    function classify(apply){
+      const n = norm($("title").value), cats = getInd().cats, keys = Object.keys(cats);
+      if(!n||!keys.length){ $("smartText").textContent="بانتظار الكتابة"; return; }
+      const best = keys.map(k=>{let sc=0,hits=[]; cats[k].t.forEach(w=>{if(n.includes(norm(w))){sc+=3;hits.push(w);}}); return{k,sc,hits};}).sort((a,b)=>b.sc-a.sc)[0];
+      $("smartText").textContent = best.k;
+      $("smartScore").textContent = Math.min(98,55+best.sc*8)+"%";
+      $("smartHits").textContent = best.hits.join("، ");
+      if(apply && best.sc>0){ $("cat").value=best.k; fillSubs(); calc(); }
+    }
+
+    function preset(k){
+      const map={ops:["تجاوز SLA في التشغيل",4,4],crisis:["أزمة وكوارث مركبة",3,5],bcp:["تعطل مركز التحكم BCP",3,5],ai:["حقن برمجي وتسريب عبر AI",4,4],hr:["مخالفة توطين ودوران",3,4],cyber:["فدية وتسريب PDPL",4,5]};
+      if(!map[k])return; st.locked=false; $("lockBtn").textContent="تلقائي";
+      [$("title").value,st.p,st.i]=map[k]; classify(true); drawMatrix(); calc();
+    }
+
+    function pick(p,i){ st.p=p; st.i=i; drawMatrix(); calc(); }
+    function drawMatrix(){
+      $("probList").innerHTML = PROBS.map(([l,n,a])=>`<button type="button" class="lvl ${st.p===l?"on":""}" onclick="pick(${l},${st.i})"><span>P${l}: ${n}</span><span style="direction:ltr">${a}/yr</span></button>`).join("");
+      $("impList").innerHTML  = IMPS.map(([l,n,s])=>`<button type="button" class="lvl ${st.i===l?"on":""}" onclick="pick(${st.p},${l})"><span>I${l}: ${n}</span><span style="direction:ltr">${s/1000}k</span></button>`).join("");
+      let h="<thead><tr><th>A\\P</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody>";
+      for(let i=5;i>=1;i--){ h+=`<tr><th>${i}</th>`; for(let p=1;p<=5;p++){ const s=p*i,c=s>=16?"c4":s>=10?"c3":s>=5?"c2":"c1"; h+=`<td class="${c} ${p===st.p&&i===st.i?"sel":""}" onclick="pick(${p},${i})">${s}</td>`; } h+="</tr>"; }
+      $("hm").innerHTML = h+"</tbody>";
+    }
+
+    function compute(){
+      const info = getCatInfo();
+      const mult = (info.s.find(([n])=>n===$("sub").value)||info.s[0])[1];
+      const aro = PROBS.find(([l])=>l===st.p)[2], baseSle = IMPS.find(([l])=>l===st.i)[2];
+      const assets = Math.max(1,+$("assets").value||1), extraEff = Math.min(Math.max(+$("extraEff").value||0,0),70);
+      const gains = info.m.filter((_,idx)=>st.mit.includes(idx)).map(([,g])=>g/100);
+      let eff = 0;
+      if($("model").value==="mult"){ let r=1; gains.forEach(g=>r*=(1-g)); r*=(1-extraEff/100); eff=(1-r)*100; }
+      else eff = Math.min(gains.reduce((a,b)=>a+b*100,0)+extraEff,95);
+      const brk = (+$("fine").value||0)+(+$("down").value||0)+(+$("rep").value||0);
+      const cust = +$("customSle").value;
+      const sle = (cust>0?cust:(brk>0?brk:baseSle*mult))*(1+(assets-1)*.25);
+      const inh = aro*sle, res = inh*(1-eff/100);
+      return {info,eff,sle,inh,res,sav:inh-res,score:st.p*st.i,assets};
+    }
+
+    function calc(){
+      const r = compute(), extra = $("extraStd").value.trim(), ctrl = $("extraCtrl").value.trim(), s = r.info.std;
+      $("scopeBadge").textContent = $("scope").value;
+      const cards = [
+        ["وطني", s[0]],
+        ["محلي", s[1]],
+        ["دولي", s[2]],
+        ["الضوابط والمعيار الإضافي", [s[3], extra, ctrl].filter(Boolean).join(" • ")]
+      ];
+      $("stdStrip").innerHTML = cards.map(([k,v])=>`<div class="std"><b>${k}</b><span>${esc(v)}</span></div>`).join("");
+      const over = ((+$("appSar").value||0)>0 && r.res>+$("appSar").value) || r.score>(+$("appScore").value||12);
+      const msgs = []; if(r.assets>50)msgs.push("عدد المواقع مرتفع."); if(over)msgs.push("متجاوز للشهية المعتمدة.");
+      $("alert").style.display = msgs.length?"block":"none"; $("alert").textContent = msgs.join(" • ");
+      $("effPill").textContent = r.eff.toFixed(1)+"%";
+      $("kInh").textContent=fmt(r.inh); $("kRes").textContent=fmt(r.res); $("kSav").textContent=fmt(r.sav);
+      $("kAppTxt").textContent=over?"متجاوز":"ضمن الشهية"; $("kApp").className="kpi "+(over?"bad":"ok");
+      const conf = +$("conf").value||.3;
+      $("outMeta").textContent = `${$("sub").value} • P×I ${r.score}/25 • ${r.eff.toFixed(1)}%`;
+      $("outSle").textContent = `SLE: ${fmt(r.sle)}`;
+      $("outRange").textContent = `${fmt(r.res*(1-conf))}–${fmt(r.res*(1+conf))}`;
+    }
+
+    function saveRisk(){
+      const r = compute(), title = $("title").value.trim() || `سيناريو #${st.reg.length+1}`;
+      const idx = st.reg.findIndex(x=>x.title===title);
+      const stdLine = [$("scope").value, r.info.std[2], $("extraStd").value.trim(), $("extraCtrl").value.trim()].filter(Boolean).join(" | ");
+      const plan = r.info.plan || { rto:"—", rpo:"—", r:[], c:[] };
+      const item = {
+        id: idx>=0?st.reg[idx].id:"QRA-"+String(Date.now()).slice(-4),
+        ver: idx>=0?(st.reg[idx].ver||1)+1:1,
+        title, sector:getSec().label, industry:getInd().label,
+        cat:$("cat").value, sub:$("sub").value, std:stdLine,
+        rto:plan.rto, rpo:plan.rpo,
+        resSteps:(plan.r||[]).map(x=>x.t).join(" / "),
+        recSteps:(plan.c||[]).map(x=>x.t).join(" / "),
+        owner:$("owner").value.trim()||"—", dept:$("dept").value.trim()||"—",
+        status:$("status").value, days:+$("days").value||30, review:$("review").value||"—",
+        conf:$("conf").selectedOptions[0].text, score:r.score, eff:+r.eff.toFixed(1),
+        inh:r.inh, res:r.res, sav:r.sav
+      };
+      if(idx>=0)st.reg[idx]=item; else st.reg.unshift(item);
+      save(); renderReg(); renderPrint();
+    }
+    function delRisk(i){ st.reg.splice(i,1); save(); renderReg(); renderPrint(); }
+
+    function renderReg(){
+      $("countBadge").textContent = `${st.reg.length} مخاطر`;
+      const tot = st.reg.reduce((a,b)=>a+b.res,0);
+      const top5 = [...st.reg].sort((a,b)=>b.res-a.res).slice(0,5);
+      $("execTop").innerHTML = "<b>أعلى 5:</b> " + (top5.length?top5.map((x,i)=>`${i+1}.${esc(x.title)} (${fmt(x.res)})`).join(" | "):"—");
+      $("execTot").innerHTML = `<b>إجمالي ALE المتبقي:</b> ${fmt(tot)} • <b>مفتوح:</b> ${st.reg.filter(x=>x.status==="مفتوح").length}`;
+      $("regList").innerHTML = st.reg.length ? st.reg.map((x,i)=>`
+        <div class="reg-item">
+          <div class="reg-top"><strong>${x.id} v${x.ver} — ${esc(x.title)}</strong><div class="meta"><span class="pill">${x.status} • ${x.score}/25</span><button class="del" onclick="delRisk(${i})">حذف</button></div></div>
+          <div class="reg-meta"><span>${esc(x.sector||"")} • ${esc(x.industry||"—")}</span><span>${esc(x.cat)} ← ${esc(x.sub)}</span><span>المالك: ${esc(x.owner)} (${esc(x.dept)})</span><span>المراجعة: ${x.review}</span><span>الإغلاق: ${x.days} يوم</span><span>الثقة: ${esc(x.conf)}</span></div>
+          <div class="reg-std">المعايير: ${esc(x.std)} • RTO: ${esc(x.rto||"—")} | RPO: ${esc(x.rpo||"—")}</div>
+          ${x.resSteps?`<div class="reg-meta"><b>الاستجابة:</b> ${esc(x.resSteps)}</div>`:""}
+          ${x.recSteps?`<div class="reg-meta"><b>التعافي:</b> ${esc(x.recSteps)}</div>`:""}
+          <div class="reg-vals">Inherent: ${fmt(x.inh)} | Residual: ${fmt(x.res)} | Savings: ${fmt(x.sav)} | Eff: ${x.eff}%</div>
+        </div>`).join("") : `<div style="color:var(--muted);font-size:.75rem">لا توجد مخاطر محفوظة.</div>`;
+    }
+
+    function renderPrint(){
+      const ent = $("entity").value.trim() || "جهة سعودية", s = getSec(), ind = getInd();
+      const inh = st.reg.reduce((a,b)=>a+b.inh,0), res = st.reg.reduce((a,b)=>a+b.res,0);
+      $("printHead").innerHTML = `<h2 style="margin:0;color:#9f2338">تقرير تنفيذي QRA / ALE — ${esc(ent)}</h2><div style="font-size:12px;color:#374151">${s.label} • ${ind.label} • ${new Date().toLocaleDateString("ar-SA")} • المخاطر: ${st.reg.length} • الكامن: ${fmt(inh)} • المتبقي: ${fmt(res)}</div>`;
+    }
+
+    function download(name,content,type){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([content],{type})); a.download=name; a.click(); }
+    function exportExcel(){
+      if(!st.reg.length)return alert("أضف خطراً أولاً.");
+      const ent = $("entity").value.trim() || "جهة سعودية", sec = getSec().label;
+      const rows = st.reg.map(x=>`<Row>${[x.id,x.ver,ent,sec,x.industry||"",x.title,x.cat,x.sub,x.std,x.rto||"",x.rpo||"",x.owner,x.dept,x.status,x.review,x.days,x.score,x.eff,Math.round(x.inh),Math.round(x.res),Math.round(x.sav)].map(v=>`<Cell><Data ss:Type="${typeof v==="number"?"Number":"String"}">${esc(v)}</Data></Cell>`).join("")}</Row>`).join("");
+      const hdr = ["ID","Ver","Entity","Sector","Industry","Title","Category","SubCategory","Standards","RTO","RPO","Owner","Dept","Status","Review","Days","Score","Eff%","Inherent_SAR","Residual_SAR","Savings_SAR"].map(h=>`<Cell><Data ss:Type="String">${h}</Data></Cell>`).join("");
+      download(`QRA_${st.sector}_v16.xls`,`<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="QRA"><Table><Row>${hdr}</Row>${rows}</Table></Worksheet></Workbook>`,"application/vnd.ms-excel;charset=utf-8;");
+    }
+    function exportPBI(){
+      const inh = st.reg.reduce((a,b)=>a+b.inh,0), res = st.reg.reduce((a,b)=>a+b.res,0);
+      download(`PowerBI_QRA_${st.sector}_v16.json`,JSON.stringify({version:"v16",generated:new Date().toISOString(),Entity_Profile:[{Entity:$("entity").value.trim()||"جهة سعودية",Sector:st.sector,Industry:st.industry,Appetite_SAR:+$("appSar").value||0,Appetite_Score:+$("appScore").value||12}],KPI_Summary:[{Count:st.reg.length,Inherent_SAR:Math.round(inh),Residual_SAR:Math.round(res),Savings_SAR:Math.round(inh-res)}],Risk_Register:st.reg,DAX:{"Residual ALE":"SUM(Risk_Register[res])","Reduction %":"DIVIDE(SUM(Risk_Register[sav]),SUM(Risk_Register[inh]),0)"}},null,2),"application/json");
+    }
+    const exportJSON = () => download("QRA_KSA_v16.json",JSON.stringify(st,null,2),"application/json");
+    function importJSON(e){ const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{try{const d=JSON.parse(r.result); if(Array.isArray(d.reg)){st={...st,...d}; save(); sync();}}catch{alert("ملف غير صالح");}}; r.readAsText(f); }
+    function save(){ st.entity=$("entity").value; try{localStorage.setItem(KEY,JSON.stringify(st));}catch{} }
+    function sync(){ $("sector").value=st.sector; $("entity").value=st.entity||""; $("planModeBtn").classList.toggle("active",!!st.planDetail); $("planModeBtn").textContent=st.planDetail?"تفصيلي":"مختصر"; fillIndustries(true); applyIndustryDefaults(); drawMatrix(); calc(); renderReg(); renderPrint(); }
+
+    try{const d=JSON.parse(localStorage.getItem(KEY)||"null"); if(d&&Array.isArray(d.reg))st={...st,...d};}catch{}
+    sync();
+  </script>
+</body>
+</html>
